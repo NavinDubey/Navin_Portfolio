@@ -201,17 +201,35 @@ export function Experience() {
 }
 
 /* ───────────────────────── Contact ───────────────────────── */
-export function Contact() {
-  const [sent, setSent] = useState(false);
+const WEB3FORMS_KEY = "4fa4354b-9064-45c3-8707-4878fce1776d";
 
-  const submit = (e) => {
+export function Contact() {
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+
+  const submit = async (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    const subject = encodeURIComponent(`Portfolio enquiry from ${f.get("name")}`);
-    const body = encodeURIComponent(`${f.get("message")}\n\n— ${f.get("name")} (${f.get("email")})`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    setSent(true);
-    setTimeout(() => setSent(false), 4000);
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    setStatus("sending");
+
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          ...data,
+          access_key: WEB3FORMS_KEY,
+          subject: `Portfolio enquiry from ${data.name}`,
+        }),
+      });
+      const result = await res.json();
+      if (!result.success) throw new Error(result.message);
+      form.reset();
+      setStatus("sent");
+    } catch (err) {
+      console.error(err);
+      setStatus("error");
+    }
   };
 
   return (
@@ -249,9 +267,24 @@ export function Contact() {
                 <span>Message</span>
                 <textarea name="message" rows="5" required placeholder="Tell me about your project…" />
               </label>
-              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="btn btn-primary" type="submit">
-                {sent ? (<><FiCheckCircle /> Opening your mail app…</>) : (<>Send message <FiSend /></>)}
+              {/* spam trap: hidden from people, bots tick it */}
+              <input type="checkbox" name="botcheck" tabIndex="-1" style={{ display: "none" }} />
+
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                className="btn btn-primary"
+                type="submit"
+                disabled={status === "sending"}
+              >
+                {status === "sending" ? "Sending…" : status === "sent" ? (<><FiCheckCircle /> Message sent!</>) : (<>Send message <FiSend /></>)}
               </motion.button>
+
+              {status === "error" && (
+                <p className="muted" role="alert">
+                  Couldn't send your message. Please email me at {profile.email}.
+                </p>
+              )}
             </form>
           </div>
         </Reveal>
