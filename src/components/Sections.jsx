@@ -198,7 +198,7 @@ export function Experience() {
       </div>
     </section>
   );
-}
+} 
 
 /* ───────────────────────── Contact ───────────────────────── */
 const WEB3FORMS_KEY = "4fa4354b-9064-45c3-8707-4878fce1776d";
