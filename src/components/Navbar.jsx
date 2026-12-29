@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { FiMenu, FiX, FiCode } from "react-icons/fi";
 import { profile } from "../data";
+import ThemeToggle from "./ThemeToggle";
 
 const links = [
   ["About", "#about"],
@@ -64,13 +65,16 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <a href="#contact" className="btn btn-primary btn-sm nav-cta">
-          Hire me
-        </a>
+        <div className="nav-actions">
+          <ThemeToggle />
+          <a href="#contact" className="btn btn-primary btn-sm nav-cta">
+            Hire me
+          </a>
 
-        <button className="menu-btn" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu">
-          {open ? <FiX /> : <FiMenu />}
-        </button>
+          <button className="menu-btn" onClick={() => setOpen((o) => !o)} aria-label="Toggle menu">
+            {open ? <FiX /> : <FiMenu />}
+          </button>
+        </div>
       </motion.header>
 
       <AnimatePresence>
